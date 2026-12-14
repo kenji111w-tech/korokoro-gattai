@@ -1,0 +1,65 @@
+/* ころころ合体：効果音（WebAudio で その場で作る。音のファイルなし） */
+(function () {
+  'use strict';
+  var ctx = null, master = null, muted = false;
+
+  function ensure() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination); } catch (e) { ctx = null; return null; }
+    }
+    return ctx;
+  }
+  // iOS：電話・ほかのアプリの音で止まったら、次のタップで戻す
+  function unlock() {
+    var c = ensure(); if (!c) return;
+    if (c.state !== 'running') { try { c.resume(); } catch (e) {} }
+  }
+  ['pointerdown', 'touchend', 'keydown'].forEach(function (ev) { window.addEventListener(ev, unlock, { capture: true, passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ctx && ctx.state !== 'running') { /* 次のタップで戻す */ } });
+
+  function tone(freq, freq2, dur, type, vol, delay) {
+    var c = ctx; if (!c || muted || c.state !== 'running') return;
+    var t0 = c.currentTime + (delay || 0);
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if (freq2) o.frequency.exponentialRampToValueAtTime(freq2, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.3, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function noise(dur, vol, hp, delay) {
+    var c = ctx; if (!c || muted || c.state !== 'running') return;
+    var t0 = c.currentTime + (delay || 0), n = Math.floor(c.sampleRate * dur);
+    var buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var s = c.createBufferSource(); s.buffer = buf;
+    var f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = hp || 1200; f.Q.value = 0.8;
+    var g = c.createGain(); g.gain.value = vol || 0.2;
+    s.connect(f); f.connect(g); g.connect(master); s.start(t0);
+  }
+
+  window.KoroSound = {
+    unlock: unlock,
+    setMuted: function (m) { muted = !!m; },
+    isMuted: function () { return muted; },
+    state: function () { return ctx ? ctx.state : 'none'; },
+    shoot: function (p) { p = p == null ? 0.5 : p; tone(380 + 260 * p, 760 + 300 * p, 0.09, 'triangle', 0.14); noise(0.05, 0.06, 2400); },
+    peg: function () { tone(1250, 1100, 0.04, 'sine', 0.05); },
+    bump: function () { tone(520, 980, 0.1, 'square', 0.07); },
+    merge: function (n, chain) {
+      var base = 440 * Math.pow(1.122, Math.min(9, n - 2 + (chain || 1) - 1));
+      tone(base, base * 1.5, 0.12, 'sine', 0.26); tone(base * 1.5, base * 2, 0.1, 'triangle', 0.12, 0.05);
+    },
+    burst: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, f * 1.2, 0.16, 'triangle', 0.18, i * 0.05); }); noise(0.25, 0.2, 2600); },
+    pocket: function () { tone(880, 330, 0.25, 'sine', 0.22); tone(1320, null, 0.12, 'triangle', 0.1, 0.18); },
+    stone: function () { noise(0.18, 0.16, 500); tone(160, 90, 0.18, 'square', 0.06); },
+    warn: function () { tone(330, 300, 0.12, 'square', 0.06); },
+    over: function () { tone(440, 220, 0.5, 'triangle', 0.22); noise(0.3, 0.1, 700); },
+    best: function () { [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, null, 0.18, 'triangle', 0.16, i * 0.09); }); },
+    tap: function () { tone(880, 990, 0.05, 'sine', 0.08); }
+  };
+})();

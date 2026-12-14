@@ -1,0 +1,20 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0">
+<canvas id="c" width="512" height="512"></canvas>
+<script src="../js/balls.js"></script>
+<script>
+var c = document.getElementById('c').getContext('2d'), B = KoroBalls;
+c.fillStyle = '#FFF3D6'; c.fillRect(0, 0, 512, 512);
+// 坂のしま
+c.strokeStyle = 'rgba(184,143,12,.18)'; c.lineWidth = 8;
+for (var y = 40; y < 300; y += 70) for (var x = 40; x < 512; x += 110) { c.beginPath(); c.moveTo(x - 14, y); c.lineTo(x, y + 12); c.lineTo(x + 14, y); c.stroke(); }
+// ピン
+[[130, 190], [256, 150], [382, 190]].forEach(function (p) { c.fillStyle = '#fff'; c.strokeStyle = B.INK; c.lineWidth = 8; c.beginPath(); c.arc(p[0], p[1], 16, 0, 7); c.fill(); c.stroke(); });
+// 床
+c.strokeStyle = B.INK; c.lineWidth = 14; c.lineCap = 'round'; c.beginPath(); c.moveTo(24, 470); c.lineTo(488, 470); c.stroke();
+B.draw(c, 1, 120, 415, 48, -0.3, 0, 0);
+B.draw(c, 0, 290, 352, 112, 0.12, 0, 0);
+B.draw(c, 3, 430, 425, 38, 0.4, 0, 0);
+// 合体の きらきら
+c.strokeStyle = '#F5C21B'; c.lineWidth = 10;
+[[150, 300, -2.4], [430, 280, -0.7], [290, 205, -1.57]].forEach(function (s) { c.beginPath(); c.moveTo(s[0], s[1]); c.lineTo(s[0] + Math.cos(s[2]) * 34, s[1] + Math.sin(s[2]) * 34); c.stroke(); });
+</script>
