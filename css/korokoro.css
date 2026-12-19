@@ -187,3 +187,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .warn.info { background: var(--o-ink); box-shadow: 0 3px 0 #0f1f2c; }
 .warn.good { background: #1E9E55; box-shadow: 0 3px 0 #13703b; font-size: 22px; }
 .res-reason.good { color: #1E9E55; font-size: 20px; }
+
+/* 3れんさ以上：「れんさ ボーナス ×N」（点の ×N は もとからの れんさの かけ算） */
+.combo { position: absolute; left: 50%; top: 22%; transform: translate(-50%, 0) scale(.6); opacity: 0; pointer-events: none; z-index: 4;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 18px 10px; border-radius: 18px;
+  background: #fff; border: 3px solid #E0471F; box-shadow: 0 4px 0 #b8392c; white-space: nowrap; }
+.combo b { font-size: 26px; font-weight: 900; color: #E0471F; line-height: 1.1; }
+.combo span { font-size: 14px; font-weight: 900; color: #4A5672; }
+.combo.on { animation: koroCombo 1.05s cubic-bezier(.2,.9,.3,1.2) both; }
+.combo.big b { font-size: 32px; }
+@keyframes koroCombo { 0% { opacity: 0; transform: translate(-50%, 0) scale(.6); } 18% { opacity: 1; transform: translate(-50%, 0) scale(1.12); }
+  30% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -14px) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .combo.on { animation: koroComboStill 1.05s linear both; } }
+@keyframes koroComboStill { 0%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }

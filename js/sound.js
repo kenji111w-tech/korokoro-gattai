@@ -50,9 +50,19 @@
     shoot: function (p) { p = p == null ? 0.5 : p; tone(380 + 260 * p, 760 + 300 * p, 0.09, 'triangle', 0.14); noise(0.05, 0.06, 2400); },
     peg: function () { tone(1250, 1100, 0.04, 'sine', 0.05); },
     bump: function () { tone(520, 980, 0.1, 'square', 0.07); },
+    /* 合体：大きい玉ほど 低く・音の層が ふえる（れんさで 少しずつ 上がる） */
     merge: function (n, chain) {
-      var base = 440 * Math.pow(1.122, Math.min(9, n - 2 + (chain || 1) - 1));
-      tone(base, base * 1.5, 0.12, 'sine', 0.26); tone(base * 1.5, base * 2, 0.1, 'triangle', 0.12, 0.05);
+      var k = Math.min(6, Math.max(0, n - 2)), base = 560 * Math.pow(0.85, k) * Math.pow(1.06, Math.min(5, (chain || 1) - 1));
+      tone(base, base * 1.5, 0.12 + 0.02 * k, 'sine', 0.24);
+      tone(base * 1.5, base * 2, 0.1, 'triangle', 0.1, 0.04);
+      if (n >= 3) tone(base / 2, base / 2.6, 0.18 + 0.04 * k, 'sine', Math.min(0.24, 0.1 + 0.025 * k));
+      if (n >= 5) noise(0.12, 0.08 + 0.02 * (k - 3), 320);
+      if (n >= 6) tone(base * 4, base * 4.5, 0.14, 'triangle', 0.05, 0.08);
+    },
+    /* 3れんさ以上（まとめて合体・つづけて合体） */
+    combo: function (chain) {
+      var f = 660 * Math.pow(1.06, Math.min(6, chain - 3));
+      [1, 1.26, 1.5, 2].slice(0, Math.min(4, chain)).forEach(function (m, i) { tone(f * m, f * m * 1.02, 0.12, 'triangle', 0.12, 0.06 + i * 0.06); });
     },
     burst: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, f * 1.2, 0.16, 'triangle', 0.18, i * 0.05); }); noise(0.25, 0.2, 2600); },
     pocket: function () { tone(880, 330, 0.25, 'sine', 0.22); tone(1320, null, 0.12, 'triangle', 0.1, 0.18); },

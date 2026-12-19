@@ -84,7 +84,11 @@
   var events = {
     shoot: function (p) { SND.shoot(p); },
     bump: function () { SND.bump(); },
-    merge: function (n, chain) { SND.merge(n, chain); if (chain === 3) kyuSay('3れんさ！ ころころ〜', { pos: 'top', ms: 1600 }); },
+    merge: function (n, chain) {
+      SND.merge(n, chain); buzz(Math.min(30, 8 + 3 * Math.min(n, S.MAXN)));
+      if (chain >= 3) comboFx(chain);
+      if (chain === 3) kyuSay('3れんさ！ ころころ〜', { pos: 'top', ms: 1600 });
+    },
     burst: function () { SND.burst(); kyuSay('まんまる！', { pos: 'top', ms: 1300 }); },
     pocket: function () { SND.pocket(); },
     stone: function () { SND.stone(); },
@@ -94,6 +98,22 @@
       endTimer = setTimeout(function () { finish(why); }, why === 'clear' ? 1100 : 900);
     }
   };
+
+  /* 手ざわり：合体で 短く ふるえる（対応端末だけ・音オフのときは ふるえない）。
+     3れんさ以上は「れんさ ボーナス ×N」を出す（点の ×N は もとからある れんさの かけ算。新しい点は 足さない） */
+  function buzz(ms) {
+    if (settings.mute || !navigator.vibrate) return;
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    try { navigator.vibrate(ms); } catch (e) {}
+  }
+  var comboT = 0;
+  function comboFx(chain) {
+    var el = $('combo');
+    el.innerHTML = '<b>' + chain + 'れんさ！</b><span>ボーナス ×' + chain + '</span>';
+    el.className = 'combo'; void el.offsetWidth; el.className = 'combo on' + (chain >= 5 ? ' big' : '');
+    clearTimeout(comboT); comboT = setTimeout(function () { el.className = 'combo'; }, 1100);
+    SND.combo(chain);
+  }
 
   function start(m, n) {
     clearTimeout(endTimer);
@@ -108,6 +128,7 @@
     if (window.__koroSeed) seed = window.__koroSeed >>> 0;
     sim = new S.Sim({ seed: seed, events: events, rules: mode === 'stage' ? STG.rules(stageNo - 1) : null });
     held = false; press = null; warned = 0;
+    clearTimeout(comboT); $('combo').className = 'combo';
     $('mode-tag').textContent = mode === 'daily' ? '今日の1回 ' + jstDate().slice(5).replace('-', '/') : mode === 'stage' ? '' : 'エンドレス';
     $('warn').className = 'warn';
     $('goalbar').hidden = mode !== 'stage';
