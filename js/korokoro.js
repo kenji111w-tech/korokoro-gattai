@@ -11,7 +11,7 @@
     get: function (k, d) { try { var v = localStorage.getItem('korokoro.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem('korokoro.' + k, JSON.stringify(v)); } catch (e) {} }
   };
-  var settings = Object.assign({ mute: false, tutDone: false }, store.get('settings', {}));
+  var settings = Object.assign({ mute: false, bgm: true, tutDone: false }, store.get('settings', {}));
   function saveSettings() { store.set('settings', settings); }
   function best() { return +store.get('best', 0) || 0; }
   function starsMap() { var m = store.get('stars', {}); return m && typeof m === 'object' ? m : {}; }
@@ -51,6 +51,7 @@
     if (name === 'play') fit();
     if (name === 'title') { fitHero(); refreshTitle(); }
     if (name === 'select') renderSelect();
+    bgmSync();
   }
 
   /* ---------- 音 ---------- */
@@ -60,11 +61,39 @@
     $('btn-sound').setAttribute('aria-pressed', String(!settings.mute));
     $('btn-sound2').textContent = settings.mute ? '消音' : '音';
     $('btn-sound2').classList.toggle('off', settings.mute);
+    bgmSync();
   }
   function toggleMute() { settings.mute = !settings.mute; saveSettings(); applyMute(); if (!settings.mute) SND.tap(); }
   $('btn-sound').onclick = toggleMute;
   $('btn-sound2').onclick = toggleMute;
-  applyMute();
+
+  /* ---------- 音楽（BGM）：「ころころ ぽよん」（audio/play.m4a・オリジナル・60 秒の ループ） ----------
+     タイトル・ステージえらび・ゲーム中・結果で 同じ曲。「音 オフ」（ぜんぶ 消す）でも「BGM オフ」でも 鳴らない。
+     遊び方を 開いている 間・クリアと 自己ベストの ファンファーレ（2.3 秒）・たまった とき は 小さく。曲が 読めない ときは 音楽なしで 遊べる */
+  var MUS = window.KyuMusic ? window.KyuMusic.create({ tracks: { play: { url: 'audio/play.m4a', len: 60.0 } }, vol: 0.17, ctx: SND.ctx }) : null;
+  var fanfareT = 0;
+  function bgmSync() {
+    if (!MUS) return;
+    MUS.setEnabled(!settings.mute && settings.bgm !== false);
+    MUS.setTrack('play');
+    MUS.duck(!!(!$('tut').hidden || performance.now() < fanfareT || (cur === 'play' && sim && sim.over && sim.over !== 'clear')));
+  }
+  function fanfare() { fanfareT = performance.now() + 2300; bgmSync(); setTimeout(bgmSync, 2350); }
+  function applyBgm() {
+    var on = settings.bgm !== false;
+    $('btn-bgm').textContent = on ? 'BGM オン' : 'BGM オフ';
+    $('btn-bgm').setAttribute('aria-pressed', String(on));
+    bgmSync();
+  }
+  $('btn-bgm').onclick = function () { settings.bgm = settings.bgm === false; saveSettings(); applyBgm(); SND.tap(); };
+  /* キュッポ（設定書 v1 の 共通リグ）：SVG を <img> で（番号の「1」が 文字に まざらない） */
+  function kyuImgTag(name, size, cls) {
+    var R = window.KyuppoRig; if (!R) return '';
+    return '<img class="' + (cls || '') + '" alt="" width="' + size + '" height="' + Math.round(size * 124 / 132) + '" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(R.svg(name, { size: size })) + '">';
+  }
+  if ($('kw-mark')) $('kw-mark').innerHTML = kyuImgTag('normal', 21);
+  window.__koroMusic = function () { return MUS ? MUS.info() : {}; };
+  applyMute(); applyBgm();
 
   /* ---------- タイトル ---------- */
   function refreshTitle() {
@@ -90,6 +119,9 @@
       tabs += '<button class="' + (pg === selPage ? 'on ' : '') + (full ? 'full' : any ? 'any' : open ? '' : 'lock') + '" data-pg="' + pg + '" aria-label="' + (pg * PER + 1) + 'から' + (pg * PER + PER) + '"' + (pg === selPage ? ' aria-current="true"' : '') + '>' + (pg + 1) + '</button>';
     }
     $('sel-tabs').innerHTML = tabs;
+    var TH = BL.theme(selPage);   // 章の 色（盤と おなじ）
+    $('sel-chap-name').style.background = 'linear-gradient(' + TH.top + ',' + TH.bot + ')';
+    $('scr-select').setAttribute('data-ch', selPage);
     $('sel-chap-name').innerHTML = '<b>' + from + '〜' + to + '</b><span>' + (STG.CHAPTERS[selPage] || '') + '</span><i>★ ' + chapterStars(selPage) + ' / ' + (to - from + 1) * 3 + '</i>';
     $('sel-prev').disabled = selPage <= 0; $('sel-next').disabled = selPage >= PAGES - 1;
     var nt = store.get('notice', null), ne = $('sel-notice');
@@ -100,7 +132,7 @@
     for (var n = from; n <= to; n++) {
       var st = starsOf(n), lk = !unlocked(n), cls = lk ? 'lock' : st ? 'clear' : n === nx ? 'next' : '';
       var star = st ? '★★★'.slice(0, st) + '<span class="no">' + '★★★'.slice(st) + '</span>' : '';
-      html += '<button class="' + cls + '" data-n="' + n + '"' + (lk ? ' aria-disabled="true"' : '') + ' aria-label="ステージ' + n + (st ? ' ★' + st : lk ? ' まだ' : '') + '">' + n + '<i>' + star + '</i></button>';
+      html += '<button class="' + cls + '" data-n="' + n + '"' + (lk ? ' aria-disabled="true"' : '') + ' aria-label="ステージ' + n + (st ? ' ★' + st : lk ? ' まだ' : '') + '">' + n + '<i>' + star + '</i>' + (n === nx && !lk ? '<span class="sel-kyu" aria-hidden="true">' + kyuImgTag('normal', 34) + '</span>' : '') + '</button>';
     }
     $('sel-grid').innerHTML = html;
     $('sel-stars').textContent = '★ ' + totalStars();
@@ -132,8 +164,8 @@
     pocket: function () { SND.pocket(); },
     stone: function () { SND.stone(); },
     over: function (why) {
-      if (why === 'clear') { SND.best(); showWarn('クリア！', 0, 'good'); kyuSay('クリア！ ころころ上手〜', { pos: 'top', ms: 1500 }); }
-      else SND.over();
+      if (why === 'clear') { SND.best(); fanfare(); showWarn('クリア！', 0, 'good'); kyuSay('クリア！ ころころ上手〜', { pos: 'top', ms: 1500 }); }
+      else { SND.over(); bgmSync(); }
       endTimer = setTimeout(function () { finish(why); }, why === 'clear' ? 1100 : 900);
     }
   };
@@ -198,7 +230,7 @@
     try { lastResult.snap = snapshot(); } catch (e) { lastResult.snap = null; }
     renderResult();
     show('result');
-    if (nb) setTimeout(function () { SND.best(); }, 450);
+    if (nb) setTimeout(function () { if (cur === 'result') { SND.best(); fanfare(); } }, 450);
     if (why !== 'clear') kyuSay(nb ? '自己ベスト更新！ ころころ名人〜' : why === 'line' ? 'たまっちゃった！ もう一回？' : why === 'quit' ? 'また ころがしにきてね' : why === 'shots' ? '玉が なくなっちゃった！ もう一回？' : 'もう一回？');
   }
 
@@ -228,6 +260,10 @@
       : '<div><b>' + r.shots + '</b><span>打った</span></div><div><b>' + r.merges + '</b><span>合体</span></div><div><b>' + r.bursts + '</b><span>まんまる</span></div><div><b>' + r.best + '</b><span>自己ベスト</span></div>';
     $('btn-retry').textContent = stg ? (r.why === 'clear' && r.stage < STG.COUNT ? 'つぎのステージ' : 'もう一回') : r.mode === 'daily' ? 'エンドレスで もう一回' : 'もう一回';
     $('btn-select').hidden = !stg; $('btn-title').hidden = stg;
+    // 結果の キュッポ：★3／自己ベスト＝えっへん・クリア／A 以上＝うれしい・たまった ほか＝ウインク（つぎは いける）・中断＝ふつう
+    var kf = (stg && r.why === 'clear' && r.stars >= 3) || r.newBest ? 'proud' : (stg && r.why === 'clear') || (!stg && r.score >= 4000) ? 'happy' : r.why === 'quit' ? 'normal' : 'wink';
+    var rk2 = $('res-kyu'); rk2.innerHTML = kyuImgTag(kf, 92); rk2.setAttribute('data-face', kf);
+    rk2.className = 'res-kyu' + (kf === 'proud' || kf === 'happy' ? ' cheer' : '');
   }
   function starText(k) { return '★★★'.slice(0, k) + '<s>' + '★★★'.slice(k) + '</s>'; }
   function reasonText(w) { return w === 'clear' ? 'クリア！' : w === 'line' ? '赤い線まで たまった' : w === 'shots' ? '打てる玉が なくなった' : 'ここまで'; }
@@ -345,7 +381,7 @@
   function drawPlay() {
     var k = view.s * view.dpr;
     cx.setTransform(k, 0, 0, k, 0, 0);
-    sim.render(cx, { held: sim.over || (sim.rules.limit && sim.shots >= sim.rules.limit) ? null : sim.current(), guide: sim.aim.on, still: reduceMotion() });
+    sim.render(cx, { held: sim.over || (sim.rules.limit && sim.shots >= sim.rules.limit) ? null : sim.current(), guide: sim.aim.on, still: reduceMotion(), theme: mode === 'stage' ? pageOf(stageNo) : -1 });
   }
   function reduceMotion() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   function snapshot() {
@@ -393,12 +429,12 @@
   var tutStep = 0, tutThen = null, tutT0 = 0, tutRaf = 0;
   function openTutorial(then) {
     tutStep = 0; tutThen = then || null;
-    $('tut').hidden = false;
+    $('tut').hidden = false; bgmSync();
     renderTut();
     cancelAnimationFrame(tutRaf); tutT0 = performance.now(); tutRaf = requestAnimationFrame(drawTut);
   }
   function closeTutorial(go) {
-    $('tut').hidden = true; cancelAnimationFrame(tutRaf);
+    $('tut').hidden = true; cancelAnimationFrame(tutRaf); bgmSync();
     settings.tutDone = true; saveSettings();
     var f = tutThen; tutThen = null;
     if (go) { if (f === 'select') show('select'); else start(f || 'normal'); }
@@ -413,7 +449,7 @@
     tutRaf = requestAnimationFrame(drawTut);
     var c = $('tut-cv').getContext('2d'), t = (ts - tutT0) / 1000, INK = BL.INK;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 560, 300);
-    c.fillStyle = '#FFF6DE'; c.fillRect(0, 0, 560, 300);
+    var tg = c.createLinearGradient(0, 0, 0, 300); tg.addColorStop(0, '#FFF6DE'); tg.addColorStop(1, '#F4E2B8'); c.fillStyle = tg; c.fillRect(0, 0, 560, 300);
     c.strokeStyle = INK; c.lineWidth = 5; c.lineCap = 'round';
     c.beginPath(); c.moveTo(20, 10); c.lineTo(20, 280); c.lineTo(540, 280); c.lineTo(540, 10); c.stroke();
     if (tutStep === 0) {
@@ -422,14 +458,14 @@
       [[200, 150], [300, 150], [400, 150], [250, 210], [350, 210]].forEach(function (p) { c.fillStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); c.arc(p[0], p[1], 7, 0, 7); c.fill(); c.stroke(); });
       if (ph < 0.62) {
         var ang = Math.atan2(fx - sx, fy - 38);
-        c.fillStyle = 'rgba(42,42,58,.45)';
+        c.fillStyle = 'rgba(90,62,43,.45)';
         for (var i = 1; i < 12; i++) { c.beginPath(); c.arc(sx + Math.sin(ang) * i * 18, 38 + Math.cos(ang) * i * 18 + i * i * 0.6, 3, 0, 7); c.fill(); }
-        BL.draw(c, 1, sx, 38, 20, 0, 0, 0);
+        BL.draw(c, 1, sx, 38, 20, 0, 0, 0, 'focused');
         c.fillStyle = 'rgba(255,255,255,.9)'; c.strokeStyle = INK; c.lineWidth = 3;
         c.beginPath(); c.ellipse(fx + 12, fy + 14, 13, 17, -0.3, 0, 7); c.fill(); c.stroke();
       } else {
         var q = (ph - 0.62) / 0.38;
-        BL.draw(c, 1, sx + 230 * q, 38 + 220 * q * q + 60 * q, 20, q * 8, 0, 0);
+        BL.draw(c, 1, sx + 230 * q, 38 + 220 * q * q + 60 * q, 20, q * 8, 0, 0, 'excited');
         c.fillStyle = '#E0471F'; c.font = '900 26px sans-serif'; c.textAlign = 'center'; c.fillText('ころころ〜', 400, 110);
       }
     } else if (tutStep === 1) {
@@ -440,12 +476,12 @@
         BL.draw(c, 0, x1, 252, 26, p2 * 3, 2, 0); BL.draw(c, 0, x2, 252, 26, -p2 * 3, 2, 0);
       } else {
         var k2 = Math.max(0, 1 - (p2 - 0.5) * 6);
-        BL.draw(c, 0, 290, 240, 36, 0, 4, k2);
+        BL.draw(c, 0, 290, 240, 36, 0, 4, k2, 'excited');
         c.fillStyle = '#E0471F'; c.font = '900 30px sans-serif'; c.textAlign = 'center'; c.fillText('合体！ +40', 290, 150);
       }
     } else {
       var lv = 250 - ((t % 3) / 3) * 150;
-      for (var r = 0; r < 4; r++) for (var j = 0; j < 9; j++) { var y = 262 - r * 34; if (y > lv) BL.draw(c, (j * 7 + r * 3) % 4, 50 + j * 57 + (r % 2) * 20, y, 16, 0, 0, 0); }
+      for (var r = 0; r < 4; r++) for (var j = 0; j < 9; j++) { var y = 262 - r * 34; if (y > lv) BL.draw(c, (j * 7 + r * 3) % 4, 50 + j * 57 + (r % 2) * 20, y, 16, 0, 0, 0, lv < 140 ? 'worried' : 'normal'); }
       c.strokeStyle = '#F0604F'; c.lineWidth = 5; c.setLineDash([14, 10]); c.beginPath(); c.moveTo(20, 110); c.lineTo(540, 110); c.stroke(); c.setLineDash([]);
       c.fillStyle = '#F0604F'; c.font = '900 22px sans-serif'; c.textAlign = 'left'; c.fillText('ここまで たまったら おしまい', 34, 96);
     }

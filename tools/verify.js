@@ -11,7 +11,11 @@ var fs = require('fs'), path = require('path'), crypto = require('crypto');
 var bot = require('./bot.js'), S = window.KoroSim, ST = window.KoroStages;
 var REPLAY = [1, 22, 43, 61, 77, 100];
 function sig() {
-  var src = ['js/sim.js', 'tools/bot.js'].map(function (f) { return fs.readFileSync(path.join(__dirname, '..', f), 'utf8'); }).join('\n');
+  // 絵（sim.js の「描画」の 章＝render）は 結果に 関係しないので しるしに 入れない（2026-12-24 の 磨きで 変えた）
+  var src = ['js/sim.js', 'tools/bot.js'].map(function (f) {
+    var t = fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), a = t.indexOf('/* ---------- 描画 ---------- */'), b = t.indexOf('  window.KoroSim = {');
+    return f === 'js/sim.js' && a > 0 && b > a ? t.slice(0, a) + t.slice(b) : t;
+  }).join('\n');
   return crypto.createHash('sha1').update(JSON.stringify(ST.list.map(function (s) { return [s.goal, s.limit, s.par, s.ru]; })) + src).digest('hex').slice(0, 12);
 }
 function seed(n, j) { return 9001 + j * 15485863 + n * 7; } // tools/tune.js と同じ

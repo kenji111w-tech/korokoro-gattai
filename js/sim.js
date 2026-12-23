@@ -509,19 +509,22 @@
 
   /* ---------- 描画 ---------- */
   var INK = B.INK;
+  /* 顔（見た目だけ。設定書 v1）：合体した すぐ＝うれしい（大きさ5〜＝わくわく）・赤い線の 上で あふれそう＝こまった・
+     ふだん＝ふつう（3.8 秒ごとに まばたき）。おしまい（たまった）＝びっくり */
+  function ballMood(b, i, t, over) {
+    if (over && over !== 'clear') return 'surprised';
+    if (b.k > 0.5) b.joyT = t;                       // 合体の しるし（絵の ための メモ。物理は 見ない）
+    if (b.joyT != null && t - b.joyT < 0.9) return b.n >= 5 ? 'excited' : 'happy';
+    if (over === 'clear') return 'happy';
+    if (b.danger > 0.05) return 'worried';
+    return ((t + i * 0.91) % 3.8) < 0.14 ? 'blink' : 'normal';
+  }
   Sim.prototype.render = function (g, o) {
     o = o || {};
-    var t = this.t;
+    var t = this.t, TH = B.theme(o.theme);   // o.theme：章（0〜9。ステージの とき）。見た目だけ
     if (o.bg !== false) {
-      // 坂の盤（上が明るい）
-      var gr = g.createLinearGradient(0, 0, 0, H);
-      gr.addColorStop(0, '#FFF6DE'); gr.addColorStop(1, '#F4E2B8');
-      g.fillStyle = gr; g.fillRect(0, 0, W, H + 40);
-      // 坂のしま（下向きの印）
-      g.strokeStyle = 'rgba(184,143,12,.12)'; g.lineWidth = 2;
-      for (var yy = 90; yy < this.line - 10; yy += 44) {
-        for (var xx = 40; xx < W; xx += 70) { g.beginPath(); g.moveTo(xx - 7, yy); g.lineTo(xx, yy + 6); g.lineTo(xx + 7, yy); g.stroke(); }
-      }
+      // 坂の盤（上が明るい）・章ごとの 色と もよう（balls.js）
+      B.board(g, o.theme, W, H, this.line);
       // たまり場
       g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(WL, this.line, WR - WL, FLOOR - this.line);
       // かぜの しるし（流れる やじるし）
@@ -537,7 +540,7 @@
       }
     }
     // ふさがった所（つぼの外）・山や段の床の 下
-    g.fillStyle = '#E3C98F';
+    g.fillStyle = TH.fill;
     (this.fills || []).forEach(function (q) { g.beginPath(); g.moveTo(q[0], q[1]); for (var k = 2; k < q.length; k += 2) g.lineTo(q[k], q[k + 1]); g.closePath(); g.fill(); });
     if (this.rules.floor) {
       var fq = floorPts(this.pockets, this.rules.floor);
@@ -570,9 +573,9 @@
     this.segs.forEach(function (s) { if ((s.y1 === CEIL && s.y2 === CEIL) || s.lid) return; g.beginPath(); g.moveTo(s.x1, s.y1); g.lineTo(s.x2, s.y2); g.stroke(); });
     // ピン・バンパー
     this.pegs.forEach(function (p) {
-      g.fillStyle = p.bump ? '#FF8FB1' : '#fff'; g.strokeStyle = INK; g.lineWidth = p.bump ? 3 : 2.5;
+      g.fillStyle = p.bump ? '#FF8FB1' : '#FFFBF2'; g.strokeStyle = INK; g.lineWidth = p.bump ? 3 : 2.5;
       g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill(); g.stroke();
-      if (p.bump) { g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x - 3, p.y - 4, 3.5, 0, Math.PI * 2); g.fill(); }
+      if (p.bump) { g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(p.x - p.r * 0.38, p.y - p.r * 0.4, p.r * 0.3, p.r * 0.17, -0.63, 0, Math.PI * 2); g.fill(); }
     });
     // レール
     g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 3;
@@ -590,13 +593,13 @@
         g.strokeStyle = '#FF3B2A'; g.lineWidth = 3; g.beginPath();
         g.arc(b.x, b.y, b.r + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, b.danger / DANGER_T)); g.stroke();
       }
-      B.draw(g, b.c, b.x, b.y, b.r, b.a, b.c === 9 ? 0 : Math.min(b.n, MAXN), b.k);
+      B.draw(g, b.c, b.x, b.y, b.r, b.a, b.c === 9 ? 0 : Math.min(b.n, MAXN), b.k, ballMood(b, i, t, this.over));
     }
     // 打ち出し口の玉
     if (o.held != null) {
       var hx = clampX(this.aim.x, R0);
       g.globalAlpha = this.cool > 0 ? 0.4 : 1;
-      B.draw(g, o.held, hx, RAIL_Y, R0, 0, 0, 0);
+      B.draw(g, o.held, hx, RAIL_Y, R0, 0, 0, 0, o.guide ? 'focused' : ((t + 0.5) % 3.8) < 0.14 ? 'blink' : 'normal');
       g.globalAlpha = 1;
       if (o.guide) { // 強さのメーター
         g.fillStyle = 'rgba(42,42,58,.18)'; g.fillRect(hx - 22, RAIL_Y - 30, 44, 6);
@@ -616,7 +619,7 @@
         g.globalAlpha = 1;
       } else if (f.k === 'sink') {
         g.save(); g.beginPath(); g.rect(0, 0, W, f.py); g.clip(); g.globalAlpha = 1 - p;
-        B.draw(g, f.c, f.x, f.y + p * 40, f.r * (1 - p * 0.5), 0, f.c === 9 ? 0 : f.n, 0); g.restore(); g.globalAlpha = 1;
+        B.draw(g, f.c, f.x, f.y + p * 40, f.r * (1 - p * 0.5), 0, f.c === 9 ? 0 : f.n, 0, 'happy'); g.restore(); g.globalAlpha = 1;
       }
     });
     this.popups.forEach(function (p) {
