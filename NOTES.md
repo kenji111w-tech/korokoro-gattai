@@ -1,33 +1,11 @@
 # ころころ合体：つづきの メモ（2026-12-23 100ステージ化・とちゅう）
 
-## いまの状態（大事）
-- **main（公開中）は 30ステージのまま（657dbb5）。100ステージ化は ブランチ `wip-stages100` に ある。まだ main に 入れては いけない**
-  （31〜100 の 打てる数が 46ステージ ぶん 仮の 40 のまま・ボットの記録 docs/bot-results.json は 仮・画面テストは 最後の形で 走らせていない）。
-- 終わっていること：しかけの実装（sim.js）・100ステージの中身（stages.js）・ステージえらびの ページ・記録の引っこし・★の新しい きまり・
-  道具（tools/check.js・tune.js・apply.js・verify.js・contact.py）・テスト（tests/test_stages100.py）・計画（docs/stages-plan.md）。
-- `node tools/check.js` は ぜんぶ OK（すき間・ふくろの色・動くピン・動くポケット・かぜ・床・同じ結果）。
-- tests/test_korokoro.py は とちゅうの形で ぜんぶ OK だった（★のきまりを 変える前）。そのあと 走らせ直していない。
-
-## のこりの 手順（この順で）
-1. のこり 46ステージの tune（CPU 2コアが 空いていれば 20〜30分。3つに 分けて 走らせる）：
-   ```
-   STAGES=8,13,16,19,20,22,23,24,25,26,27,28,29,30,31,32 node tools/tune.js 1 100 8 >> docs/tune/tune.jsonl
-   STAGES=33,34,38,43,48,53,58,60,64,65,67,68,70,73,74,78 node tools/tune.js 1 100 8 >> docs/tune/tune.jsonl
-   STAGES=83,88,89,90,91,92,93,94,95,96,97,98,99,100 node tools/tune.js 1 100 8 >> docs/tune/tune.jsonl
-   ```
-   （同時に 同じファイルへ 書くと 行が まざるので、別々の ファイルに 出して あとで cat で つなぐ。あとの行が 勝つ）
-2. `node tools/apply.js docs/tune/tune.jsonl` で 表を見る。「気になる」（クリアが足りない・打てる数が多い）ステージは
-   盤を ゆるめて（赤い線を 上げる＝line の数を 小さく・色を 3つに・お題の数を 1つ へらす・いしを なくす）その ステージだけ tune し直す。
-   なんかん（40・50…100）が 8/8 に なるときは 逆に きつくする（60 は 色4つに 直して まだ tune していない）。
-3. `node tools/apply.js docs/tune/tune.jsonl --write`（LIM・PAR・REMADE を js/stages.js に 書く）→ `node tools/check.js`
-4. `node tools/verify.js build docs/tune/tune.jsonl`（docs/bot-results.json。random も ここで 走る）
-5. テスト ぜんぶ：`python3 tests/test_korokoro.py`・`tests/test_feel.py`・`tests/test_stages100.py`。
-   test_stages100 の 坂の しきい（1〜10 が 88%以上・91〜100 が 35〜60%・random 31から先 12%以下・★が かたよらない）は 仮決め。
-   数字が 少し 外れるだけなら ステージを 直すか、理由を 書いて しきいを 直す。
-6. `python3 tools/contact.py 1 10` で 盤の一覧（shots/stages/・コミットしない）を 目で見る。
-7. docs/spec.md の 7.3 ステージ表・8. ボットの結果を 100ステージに 書き直す（まだ 30 のまま）。docs/stages-plan.md に ボットの数字を 足す。
-8. main に 入れる（wip-stages100 を main へ）→ push `git -c push.negotiate=true push origin main`
-9. 入口：kenji111w-tech.github.io/catalog.json の ころころ合体 desc「30ステージ」→「100ステージ」→ tools/build_catalog.py → tests/test_kit.py・test_portal.py → commit・push。
+## いまの状態
+- 100ステージ化は 終わって main に 入れた（2026-12-23）。打てる数・par・REMADE は tools/apply.js が js/stages.js に 書いたもの。
+- ボットの記録 docs/bot-results.json は 本番の 打てる数で とったもの（tools/verify.js build docs/tune/tune.jsonl）。
+- テスト：tests/test_korokoro.py・test_feel.py・test_stages100.py・`node tools/check.js` ぜんぶ OK。
+- ステージを 直すときの 手順：盤を 直す → `STAGES=n node tools/tune.js 1 100 8 >> docs/tune/tune.jsonl`（同時に 2つ 走らせるなら 別ファイル → あとで つなぐ）→
+  `node tools/apply.js docs/tune/tune.jsonl --write`（1〜30 で 盤を 直したら apply.js の BOARD に 足す）→ check.js → verify.js build → テスト。
 
 ## いまの形
 - ステージ 100（10章×10）。31〜100：おき玉と 新しい ならび／山と谷の床／うごくピン／うごくポケット／かぜ／つぼと へや／ぜんぶ まぜ（docs/stages-plan.md）。
