@@ -190,7 +190,7 @@
     if (mode === 'stage') {
       prevStars = starsOf(stageNo);
       if (why === 'clear') {
-        stars = STG.stars(sim.left(), sim.rules.limit);
+        stars = STG.starsOf(stageNo, sim.left());
         if (stars > prevStars) { var m = starsMap(); m[stageNo] = stars; store.set('stars', m); }
       }
     }

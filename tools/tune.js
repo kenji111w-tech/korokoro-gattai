@@ -5,7 +5,9 @@
 var bot = require('./bot.js'), S = window.KoroSim, ST = window.KoroStages;
 var from = +(process.argv[2] || 31), to = +(process.argv[3] || ST.COUNT), N = +(process.argv[4] || 8), CAP = +(process.env.CAP || 60);
 function target(n) { return 0.95 - 0.5 * (n - 1) / 99 - (n % 10 === 0 ? 0.08 : 0); }
+var only = process.env.STAGES ? process.env.STAGES.split(',').map(Number) : null; // STAGES=5,9,13 で そのステージだけ
 for (var n = from; n <= to; n++) {
+  if (only && only.indexOf(n) < 0) continue;
   var need = [], why = {};
   for (var j = 0; j < N; j++) {
     var ru = ST.rules(n - 1); ru.limit = CAP;

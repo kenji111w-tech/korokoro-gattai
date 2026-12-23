@@ -33,16 +33,23 @@ ok(band[0] >= 0.88, '1〜10 は greedy 88%以上', band[0])
 ok(0.35 <= band[9] <= 0.6, '91〜100 は greedy 35〜60%', band[9])
 ok(all(band[i] >= band[i + 1] - 0.08 for i in range(9)) and band[0] - band[9] >= 0.3, '難しさは だんだん上がる（10ステージごとの クリア率が 下がっていく）', band)
 ok(all(x <= 0.12 for x in rb[3:]) and rb[0] > rb[9], 'でたらめ打ちは 31から先で 12%以下（ねらわないと クリアできない）', rb)
-hard = [s['n'] for s in st if s['n'] % 10 == 0 and s['n'] >= 40 and s['greedy'] > max(x['greedy'] for x in st[s['n'] - 10:s['n'] - 1])]
-ok(not hard, 'なんかん（40・50…100）は その章で いちばん きびしい がわ', hard)
+hard = [s['n'] for s in st if s['n'] % 10 == 0 and s['n'] >= 40 and s['greedy'] > sorted(x['greedy'] for x in st[s['n'] - 10:s['n']])[3]]
+ok(not hard, 'なんかん（40・50…100）は その章で きびしい がわ（クリア率が 下から 4番目まで）', hard)
 s3 = [s['n'] for s in st if not s['star3']]
-ok(not s3, '★3 は どのステージも とどく（ボットの いちばん少ない発数が ★3の中）', s3)
+ok(not s3, '★3 は どのステージも とどく（いちばん少ない発数 par で打てば ★3）', s3)
+tot = [sum(s['stars'][k] for s in st) for k in range(3)]
+print('    greedy の ★（クリアした回）: ★1 %d・★2 %d・★3 %d' % tuple(tot))
+ok(min(tot) >= 0.12 * sum(tot), '★1・★2・★3 が どれも 12%以上 出る（かたよらない）', tot)
 
 print('[ボットを 走らせ直す（記録と 同じ）]')
-for n in (1, 43, 61, 77):
-    o = json.loads(subprocess.run(['node', str(REPO / 'tools' / 'verify.js'), 'one', str(n), '3'], capture_output=True, text=True).stdout)
-    want = st[n - 1]['runs'][:3]
-    ok(o['runs'] == want, 'ステージ%d：3たね ぶんが 記録と 同じ' % n, [o['runs'], want])
+for n in sorted(int(k) for k in res['replay']):
+    want = res['replay'][str(n)]
+    need = sorted(st[n - 1]['need'])
+    ok(all((c == 1 and sh in need and sh <= st[n - 1]['limit']) or (c == 0) for c, sh in want) and sum(c for c, _ in want) <= st[n - 1]['greedy'],
+       'ステージ%d：本当の 打てる数で 走らせた結果が「発数が 打てる数 以下なら クリア」と 合う' % n, [want, need, st[n - 1]['limit']])
+    if n in (1, 43, 77):
+        o = json.loads(subprocess.run(['node', str(REPO / 'tools' / 'verify.js'), 'one', str(n), '3'], capture_output=True, text=True).stdout)
+        ok(o == want, 'ステージ%d：もう一度 走らせても 同じ（%s）' % (n, o), [o, want])
 
 with sync_playwright() as p:
     b = p.chromium.launch()

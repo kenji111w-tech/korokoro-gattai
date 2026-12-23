@@ -335,7 +335,7 @@ with sync_playwright() as p:
     pg.evaluate('(()=>{const s=__koro.sim(); s.balls.length=0; const y=%f; __koro.place(1,1,60,y); __koro.place(1,1,89,y);})()' % FY())
     pg.wait_for_function('__koro.screen()==="result"', timeout=5000)
     ok('クリア' in pg.inner_text('#res-reason'), 'お題を達成すると クリア', pg.inner_text('#res-reason'))
-    exp = pg.evaluate('KoroStages.stars(%d,%d)' % (lim - 2, lim))
+    exp = pg.evaluate('KoroStages.starsOf(1,%d)' % (lim - 2))
     ok(pg.evaluate("JSON.parse(localStorage.getItem('korokoro.stars'))") == {'1': exp}, 'korokoro.stars に ★%d を保存（のこり %d/%d）' % (exp, lim - 2, lim), pg.evaluate("localStorage.getItem('korokoro.stars')"))
     ok(pg.inner_text('#btn-retry') == 'つぎのステージ' and pg.is_visible('#btn-select'), '「つぎのステージ」「ステージえらび」が出る')
     pg.wait_for_timeout(800)

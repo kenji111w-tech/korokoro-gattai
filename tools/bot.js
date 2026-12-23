@@ -34,7 +34,10 @@ function evalState(s, s0, goal) {
   for (var i = 0; i < s.balls.length; i++) {
     var a = s.balls[i]; if (a.c === 9) continue;
     big += a.n * a.n * (goal && goal.k === 'color' && a.c === goal.c ? 4 : 2);
-    if (goal && goal.k === 'pocket' && a.n >= 2) for (var p = 0; p < s.pockets.length; p++) v += Math.max(0, 80 - Math.abs(a.x - s.pockets[p].x)) * a.n * 0.2;
+    if (goal && goal.k === 'pocket') { // ポケットのお題：入れる大きさの玉を ポケットの そばへ
+      var pd = 1e9; for (var p = 0; p < s.pockets.length; p++) pd = Math.min(pd, Math.abs(a.x - s.pockets[p].x));
+      if (a.n >= goal.s) v += Math.max(0, 150 - pd) * 4; else if (a.n >= 2) v += Math.max(0, 80 - pd) * a.n * 0.2;
+    }
   }
   for (i = 0; i < s.balls.length; i++) { a = s.balls[i]; if (s.t - a.born < 0.8) continue; top = Math.min(top, a.y - a.r); md = Math.max(md, a.danger); }
   v += big;
@@ -44,10 +47,13 @@ function evalState(s, s0, goal) {
 var CANDS = [];
 /* 候補：位置9 ×（真下へ弱く・真下へ強く・左ななめ・右ななめ）＝36 */
 for (var xi = 0; xi < 9; xi++) [[0, 0.12], [0, 0.55], [-0.6, 0.55], [0.6, 0.55]].forEach(function (q) { CANDS.push([S.WL + 22 + (S.WR - S.WL - 44) * xi / 8, q[0], q[1]]); });
+/* ポケットのお題は ななめに弱く も入れる（位置9×向き3×強さ2＝54）。そっと ころがして 入れる手が ないと クリアできない */
+var CANDS_P = [];
+for (xi = 0; xi < 9; xi++) [-0.6, 0, 0.6].forEach(function (an) { [0.12, 0.55].forEach(function (pw) { CANDS_P.push([S.WL + 22 + (S.WR - S.WL - 44) * xi / 8, an, pw]); }); });
 function greedy(s) {
-  var best = -1e18, bc = CANDS[0], goal = s.rules.goal;
-  for (var i = 0; i < CANDS.length; i++) {
-    var cd = CANDS[i], c = clone(s);
+  var best = -1e18, goal = s.rules.goal, CA = goal && goal.k === 'pocket' ? CANDS_P : CANDS, bc = CA[0];
+  for (var i = 0; i < CA.length; i++) {
+    var cd = CA[i], c = clone(s);
     c.cool = 0; if (!c.shoot(cd[0], cd[1], cd[2])) continue;
     for (var k = 0; k < 168; k++) { c.step(1 / 120); if (c.over || (k > 70 && !c.moving && c.allAsleep())) break; }
     var v = evalState(c, s, goal);
@@ -95,7 +101,7 @@ if (require.main === module) {
         for (var j = 0; j < N; j++) {
           var ru = ST.rules(i); if (noLimit) ru.limit = 0;
           var r = play(ru, 9001 + j * 15485863 + i * 7 + (+process.env.SEEDOFF || 0), kind, noLimit ? 80 : 400);
-          if (r.over === 'clear') { out[kind]++; need.push(r.shots); if (kind === 'greedy') stars[ST.stars(r.left, st.limit)]++; }
+          if (r.over === 'clear') { out[kind]++; need.push(r.shots); if (kind === 'greedy') stars[ST.starsOf(i + 1, r.left)]++; }
           if (kind === 'greedy') reasons[r.over] = (reasons[r.over] || 0) + 1;
         }
       });
