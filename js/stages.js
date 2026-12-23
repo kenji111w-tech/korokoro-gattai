@@ -25,7 +25,7 @@
     st(PK(2, 1), 12, { colors: 2, layout: 'rows2', line: 410, pockets: [P(180, 2, 84)] }, 'ポケットは 大きい玉だけ すいこむ。小さい玉は あみの上を通る'),
     st(SZ(4), 12, { colors: 3, layout: 'diamond', line: 410, pockets: [] }),
     st(SC(300), 15, { colors: 3, layout: 'bumpers', line: 410, pockets: [P(180, 3)] }, 'ピンクの バンパーは はじく'),
-    st(CO(0, 4), 24, { colors: 4, layout: 'rows2', line: 400, pockets: [] }, '色が 4つに ふえたよ'),
+    st(CO(0, 3), 24, { colors: 4, layout: 'rows2', line: 400, pockets: [] }, '色が 4つに ふえたよ'),
     st(PK(3, 2), 20, { colors: 3, layout: 'funnel', line: 410, pockets: [P(110, 3), P(250, 3)] }),
     st(BU(1), 18, { colors: 2, layout: 'rows1', line: 410, pockets: [] }, '大きさ8で まんまる！ ぱちんと消える'),
     /* 11〜20：いし・せまい */
@@ -38,10 +38,10 @@
     st(BU(1), 20, { colors: 3, layout: 'funnel', line: 430, pockets: [] }),
     st(MG(10), 19, { colors: 4, layout: 'rows3', line: 440, pockets: [], stoneK: 6 }, 'いしが ときどき 落ちてくる'),
     st(PK(4, 2), 28, { colors: 4, layout: 'rows2', line: 440, pockets: [P(180, 4)] }),
-    st(CO(3, 6), 33, { colors: 4, layout: 'zigzag', line: 440, pockets: [], pre: stones([90, 270]) }),
+    st(CO(3, 5), 33, { colors: 4, layout: 'zigzag', line: 430, pockets: [] }),
     /* 21〜30：しあげ */
     st(SZ(6), 18, { colors: 3, layout: 'split', line: 445, pockets: [] }),
-    st(SC(900), 25, { colors: 4, layout: 'bumpers', line: 445, pockets: [P(180, 4)], pre: stones([60, 300]), stoneK: 6 }),
+    st(SC(700), 25, { colors: 4, layout: 'bumpers', line: 435, pockets: [P(180, 4)], stoneK: 6 }),
     st(PK(4, 2), 30, { colors: 4, layout: 'diamond', line: 450, pockets: [P(90, 4), P(270, 4)] }),
     st(BU(1), 23, { colors: 3, layout: 'rows2', line: 450, pockets: [], pre: stones([180]) }),
     st(MG(12), 21, { colors: 5, layout: 'rows3', line: 450, pockets: [] }, '色が 5つ！'),
@@ -92,7 +92,7 @@
     st(BU(1), 0, { colors: 3, layout: 'none', line: 440, pockets: [], mv: [[180, 240, 90, 0, 5]], pre: put([[0, 3, 180]]) }),
     st(PK(4, 2), 0, { colors: 4, layout: 'none', line: 440, pockets: [P(180, 4)], mv: [[180, 300, 80, 0, 4, 1]], stoneK: 6 }),
     st(MG(13), 0, { colors: 4, layout: 'vee', line: 450, pockets: [], mv: [[180, 385, 90, 0, 4]], pre: stones([60, 300]) }),
-    st(SZ(7), 0, { colors: 3, layout: 'none', line: 455, pockets: [], mv: [[180, 200, 85, 0, 4], [180, 290, 85, 0, 4, 0, 0.33], [180, 380, 85, 0, 4, 0, 0.66]] }, 'なんかん！ 3つの 動くピン'),
+    st(SZ(7), 0, { colors: 4, layout: 'none', line: 455, pockets: [], mv: [[180, 200, 85, 0, 4], [180, 290, 85, 0, 4, 0, 0.33], [180, 380, 85, 0, 4, 0, 0.66]] }, 'なんかん！ 3つの 動くピン'),
     /* 61〜70：うごくポケット */
     st(PK(2, 2), 0, { colors: 3, layout: 'rows1', line: 420, pockets: [MP(180, 2, 100, 8)] }, 'ポケットが 動くよ。下に 来たら 入る'),
     st(PK(3, 2), 0, { colors: 3, layout: 'rows2', line: 425, pockets: [MP(180, 3, 110, 8)] }),
