@@ -10,7 +10,7 @@ var root = path.join(__dirname, '..');
 require(path.join(root, 'js/balls.js')); require(path.join(root, 'js/sim.js')); require(path.join(root, 'js/stages.js'));
 var ST = window.KoroStages;
 var OLD = [6, 8, 24, 12, 12, 12, 15, 24, 20, 18, 16, 20, 36, 27, 20, 14, 20, 19, 28, 33, 18, 25, 30, 23, 21, 20, 30, 30, 28, 24];
-var BOARD = (process.env.BOARD || '5,8,14,16,20,21,22,24,26').split(',').map(Number); // 盤・お題を 直した 1〜30
+var BOARD = (process.env.BOARD || '5,8,14,16,19,20,21,22,23,24,26,27,28,29,30').split(',').map(Number); // 盤・お題を 直した 1〜30
 var files = process.argv.slice(2).filter(function (a) { return a !== '--write'; }), write = process.argv.indexOf('--write') > 0, data = {};
 files.forEach(function (f) { fs.readFileSync(f, 'utf8').split('\n').forEach(function (l) { if (l.trim()[0] === '{') { var o = JSON.parse(l); data[o.n] = o; } }); });
 var LIM = [], PAR = [], REMADE = [], bad = [];
