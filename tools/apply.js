@@ -29,6 +29,9 @@ for (var n = 1; n <= ST.COUNT; n++) {
   if (lim >= 999) { bad.push(n + ':クリアが足りない(' + ok + '/' + N + ')'); lim = Math.min(48, d.need[ok - 1] || 40); }
   if (lim > 48) { bad.push(n + ':打てる数が多い(' + lim + ')'); lim = 48; }
   if (lim < par + 2) lim = par + 2;
+  // 同じ発数が ならぶと ねらいより ずっと 楽に なる（例：40 が 7/8）→ 31から先は クリアが ねらい＋1 回 以下に なるまで 1つずつ へらす
+  function cnt(L) { return d.need.filter(function (x) { return x <= L; }).length; }
+  if (n > 30) while (lim - 1 >= par + 2 && cnt(lim) > Math.round(d.target * N) + 1 && cnt(lim - 1) >= Math.ceil(d.target * N) - 1) lim--;
   var clears = d.need.filter(function (x) { return x <= lim; }), stars = [0, 0, 0];
   clears.forEach(function (x) { stars[ST.stars(lim - x, lim, par) - 1]++; });
   LIM.push(lim); PAR.push(par === theory ? 0 : par);

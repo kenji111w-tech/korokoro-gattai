@@ -42,14 +42,14 @@
     /* 21〜30：しあげ */
     st(SZ(6), 18, { colors: 3, layout: 'split', line: 445, pockets: [] }),
     st(SC(700), 25, { colors: 4, layout: 'bumpers', line: 425, pockets: [P(180, 4)] }),
-    st(PK(4, 2), 30, { colors: 4, layout: 'diamond', line: 440, pockets: [P(90, 4), P(270, 4)] }),
-    st(BU(1), 23, { colors: 3, layout: 'rows2', line: 440, pockets: [] }),
+    st(PK(4, 2), 30, { colors: 3, layout: 'diamond', line: 425, pockets: [P(90, 4), P(270, 4)] }),
+    st(BU(1), 23, { colors: 3, layout: 'rows2', line: 425, pockets: [] }),
     st(MG(12), 21, { colors: 5, layout: 'rows3', line: 450, pockets: [] }, '色が 5つ！'),
     st(SZ(7), 20, { colors: 3, layout: 'funnel', line: 455, pockets: [], pre: stones([60, 300]) }),
-    st(CO(1, 5), 30, { colors: 4, layout: 'bumpers', line: 445, pockets: [P(180, 4)] }),
+    st(CO(1, 5), 30, { colors: 3, layout: 'bumpers', line: 430, pockets: [P(180, 4)] }),
     st(PK(5, 1), 30, { colors: 4, layout: 'rows2', line: 445, pockets: [P(180, 5)] }),
-    st(BU(2), 28, { colors: 3, layout: 'rows3', line: 445, pockets: [] }),
-    st(SC(1100), 24, { colors: 4, layout: 'diamond', line: 435, pockets: [P(180, 4)], pre: stones([50, 310]) }, 'さいごの ころころ！')
+    st(BU(2), 28, { colors: 3, layout: 'rows3', line: 430, pockets: [] }),
+    st(SC(1000), 24, { colors: 4, layout: 'diamond', line: 425, pockets: [P(180, 4)], pre: stones([50, 310]) }, 'さいごの ころころ！')
   ];
   /* ---------- 31〜100：章ごとに 新しい しかけ（docs/stages-plan.md） ----------
      ru に ふえたもの：pegs [[x,y,バンパー]] / segs [[x1,y1,x2,y2]] / mv うごくピン [[x,y,横ふれ,たてふれ,秒,バンパー,はじめ]] /
@@ -70,7 +70,7 @@
     st(SZ(6), 0, { colors: 4, layout: 'gate', line: 440, pockets: [], pre: put([[0, 3, 80], [2, 3, 280]]) }),
     st(PK(3, 3), 0, { colors: 4, layout: 'roof', line: 440, pockets: [P(80, 3), P(280, 3)] }),
     st(MG(11), 0, { colors: 4, layout: 'stairs', line: 445, pockets: [], stoneK: 6 }),
-    st(BU(2), 0, { colors: 3, layout: 'ring', line: 445, pockets: [], pre: put([[0, 3, 80], [1, 3, 280]]).concat(stones([180])) }, 'なんかん！ まんまるを 2つ'),
+    st(BU(2), 0, { colors: 4, layout: 'ring', line: 445, pockets: [], pre: put([[0, 3, 80], [1, 3, 280]]).concat(stones([180])) }, 'なんかん！ まんまるを 2つ'),
     /* 41〜50：山と谷の床 */
     st(MG(6), 0, { colors: 3, layout: 'rows1', line: 420, pockets: [], floor: VALLEY }, '谷の床：玉が まん中に 集まる'),
     st(SZ(5), 0, { colors: 3, layout: 'rows2', line: 425, pockets: [], floor: HILL }, '山の床：玉が 左右に 分かれる'),
@@ -118,7 +118,7 @@
     /* 81〜90：つぼと へや */
     st(MG(7), 0, { colors: 3, layout: 'jar', line: 420, pockets: [] }, 'つぼの中は せまい。すぐ たまるよ'),
     st(SZ(5), 0, { colors: 4, layout: 'rooms', line: 425, pockets: [] }, '2つの へや。色を 分けて ためよう'),
-    st(PK(3, 2), 0, { colors: 3, layout: 'cols', line: 420, pockets: [P(70, 3), P(290, 3)] }, '3つの たて穴'),
+    st(PK(3, 1), 0, { colors: 3, layout: 'cols', line: 420, pockets: [P(70, 3), P(290, 3)] }, '3つの たて穴'),
     st(CO(0, 5), 0, { colors: 4, layout: 'jar', line: 430, pockets: [] }),
     st(SZ(6), 0, { colors: 4, layout: 'rooms', line: 440, pockets: [], pre: stones([60, 300]) }),
     st(SC(1000), 0, { colors: 4, layout: 'cols', line: 435, pockets: [P(180, 4)], pegs: [[100, 200, 1], [260, 200, 1]] }),
@@ -141,8 +141,8 @@
   L2.forEach(function (s) { list.push(s); });
   /* 打てる数（1〜100）と「いちばん少ない発数」par：tools/apply.js が tools/tune.js の結果から 書く（上の st( ) の 数字より こちらが 正）。
      par＝色の出方（ふくろ）から 決まる 下限（下の minShots）。点数・ポケットのお題と、ボットの いちばん少ない発数が それより小さいときは 書いてある数 */
-  /*LIM*/var LIM = [];/*LIM*/
-  /*PAR*/var PAR = [];/*PAR*/
+  /*LIM*/var LIM = [6,8,24,12,7,22,15,31,20,18,21,26,36,33,34,22,33,26,34,36,22,38,30,29,30,27,23,48,37,35,9,18,36,37,27,23,19,40,22,25,11,19,25,27,21,33,25,32,18,26,11,20,36,31,26,34,18,30,22,27,15,16,34,30,38,21,35,18,27,39,11,21,38,28,29,24,27,21,22,21,12,20,40,27,22,30,17,48,21,23,23,21,30,26,13,24,23,21,37,30];/*LIM*/
+  /*PAR*/var PAR = [2,0,0,0,0,0,12,0,0,0,0,0,0,0,22,0,0,0,0,0,0,22,0,0,0,0,0,0,0,26,0,0,0,0,0,13,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0,0,16,0,0,0,0,0,21,0,0,0,0,0,24,0,0,0,0,0,0,0,0,0,0,22,0,0,0,0,0,0,0,16,0,0,0,0,0,0];/*PAR*/
   /* ふくろ（各色2個）で 同じ色が m個 そろう いちばん早い発数 */
   function earliest(m, c) { if (m <= 0) return 0; var b = Math.ceil(m / 2) - 1; return b * 2 * c + (m - 2 * b); }
   function minShots(s) {
@@ -160,7 +160,7 @@
     s.par = Math.min(s.limit, PAR[i] || minShots(s));
   });
   /* 1〜30 のうち 中身（お題・打てる数・盤）を 作り直したステージ。記録の引っこしで ここだけ ★を 0 にもどす */
-  var REMADE = [11, 18, 20];
+  var REMADE = [5,6,8,11,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30];
   var CHAPTERS = ['おぼえる', 'いしと せまい盤', 'しあげ', 'おき玉と 新しい ならび', '山と谷の床', 'うごくピン', 'うごくポケット', 'かぜ', 'つぼと へや', 'ぜんぶ まぜ'];
   function rules(i) { var s = list[i]; return S.mix(s.ru, { limit: s.limit, goal: s.goal, stone: false, bag: true }); }
   function goalText(g) {
