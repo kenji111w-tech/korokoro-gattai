@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ころころ合体</title>
-<meta name="description" content="ななめの盤に ころ玉を打ち出して、同じ色どうしを ぶつけて合体させる物理パズル。お題をクリアしていく30ステージと、いしが どんどん落ちてくるエンドレス。">
+<meta name="description" content="ななめの盤に ころ玉を打ち出して、同じ色どうしを ぶつけて合体させる物理パズル。お題をクリアしていく100ステージと、いしが どんどん落ちてくるエンドレス。">
 <meta name="theme-color" content="#FFF3D6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,6 +44,13 @@
     <button class="iconbtn" id="btn-sel-back" aria-label="タイトルへ">もどる</button>
     <h2>ステージ</h2>
     <div class="sel-stars" id="sel-stars">★ 0</div>
+  </div>
+  <div class="sel-notice" id="sel-notice" hidden><p id="sel-notice-text"></p><button class="btn small" id="sel-notice-ok">わかった</button></div>
+  <div class="sel-tabs" id="sel-tabs" aria-label="章"></div>
+  <div class="sel-chap">
+    <button class="iconbtn" id="sel-prev" aria-label="まえの10ステージ">◀</button>
+    <div class="sel-chap-name" id="sel-chap-name"></div>
+    <button class="iconbtn" id="sel-next" aria-label="つぎの10ステージ">▶</button>
   </div>
   <div class="sel-grid" id="sel-grid"></div>
   <p class="sel-note">クリアで つぎが あそべる。<br>打てる数が 多く のこるほど ★がふえる。</p>

@@ -17,7 +17,24 @@
   function starsMap() { var m = store.get('stars', {}); return m && typeof m === 'object' ? m : {}; }
   function starsOf(n) { return +starsMap()[n] || 0; }
   function totalStars() { var m = starsMap(), t = 0; for (var k in m) t += +m[k] || 0; return t; }
-  function unlocked(n) { return n === 1 || starsOf(n - 1) > 0 || starsOf(n) > 0; }
+  function unlocked(n) { return n === 1 || starsOf(n - 1) > 0 || starsOf(n) > 0 || n <= (+store.get('reach', 0) || 0); }
+
+  /* 記録の引っこし（1回だけ）：ステージを 30 → 100 に ふやしたとき、中身を 作り直したステージ（STG.REMADE）の ★だけ 0 にもどす。
+     もとの ★は korokoro.stars_v1 に とっておく。前に 遊べた所（reach）までは そのまま 遊べる。ほかの記録（ベスト・今日の1回・設定）は さわらない */
+  var STAGES_VER = 2;
+  (function migrate() {
+    if ((+store.get('stagesVer', 1) || 1) >= STAGES_VER) return;
+    var m = starsMap(), keys = Object.keys(m).filter(function (k) { return +m[k] > 0; });
+    if (keys.length) {
+      if (store.get('stars_v1', null) == null) store.set('stars_v1', m);
+      var reach = Math.max.apply(null, keys.map(Number)) + 1, reset = [];
+      (STG.REMADE || []).forEach(function (n) { if (+m[n] > 0) { delete m[n]; reset.push(n); } });
+      store.set('reach', Math.min(STG.COUNT, reach));
+      store.set('stars', m);
+      store.set('notice', { ver: STAGES_VER, reset: reset });
+    }
+    store.set('stagesVer', STAGES_VER);
+  })();
   function nextStage() { for (var n = 1; n <= STG.COUNT; n++) if (!starsOf(n)) return n; return STG.COUNT; }
 
   function jstDate(now) { return new Date((now == null ? Date.now() : now) + 9 * 3600e3).toISOString().slice(0, 10); }
@@ -59,10 +76,28 @@
     $('stage-sub').textContent = '★ ' + totalStars() + ' / ' + STG.COUNT * 3 + '　つぎは ' + nextStage();
   }
 
-  /* ---------- ステージえらび ---------- */
+  /* ---------- ステージえらび（10ステージ＝1ページ・章ごと） ---------- */
+  var PER = STG.PER || 10, PAGES = Math.ceil(STG.COUNT / PER), selPage = -1;
+  function pageOf(n) { return Math.floor((n - 1) / PER); }
+  function chapterStars(pg) { var t = 0; for (var n = pg * PER + 1; n <= Math.min(STG.COUNT, pg * PER + PER); n++) t += starsOf(n); return t; }
+  function setPage(pg) { selPage = Math.max(0, Math.min(PAGES - 1, pg)); renderSelect(); }
   function renderSelect() {
     var html = '', nx = nextStage();
-    for (var n = 1; n <= STG.COUNT; n++) {
+    if (selPage < 0) selPage = pageOf(nx);
+    var from = selPage * PER + 1, to = Math.min(STG.COUNT, from + PER - 1), tabs = '';
+    for (var pg = 0; pg < PAGES; pg++) {
+      var cs = chapterStars(pg), full = cs >= PER * 3, any = cs > 0, open = unlocked(pg * PER + 1);
+      tabs += '<button class="' + (pg === selPage ? 'on ' : '') + (full ? 'full' : any ? 'any' : open ? '' : 'lock') + '" data-pg="' + pg + '" aria-label="' + (pg * PER + 1) + 'から' + (pg * PER + PER) + '"' + (pg === selPage ? ' aria-current="true"' : '') + '>' + (pg + 1) + '</button>';
+    }
+    $('sel-tabs').innerHTML = tabs;
+    $('sel-chap-name').innerHTML = '<b>' + from + '〜' + to + '</b><span>' + (STG.CHAPTERS[selPage] || '') + '</span><i>★ ' + chapterStars(selPage) + ' / ' + (to - from + 1) * 3 + '</i>';
+    $('sel-prev').disabled = selPage <= 0; $('sel-next').disabled = selPage >= PAGES - 1;
+    var nt = store.get('notice', null), ne = $('sel-notice');
+    if (nt && !nt.seen) {
+      ne.hidden = false;
+      $('sel-notice-text').textContent = 'ステージが ' + STG.COUNT + 'に ふえたよ！' + (nt.reset && nt.reset.length ? ' 作り直した ' + nt.reset.join('・') + ' は ★を もどしました（つづきは そのまま 遊べます）' : '');
+    } else ne.hidden = true;
+    for (var n = from; n <= to; n++) {
       var st = starsOf(n), lk = !unlocked(n), cls = lk ? 'lock' : st ? 'clear' : n === nx ? 'next' : '';
       var star = st ? '★★★'.slice(0, st) + '<span class="no">' + '★★★'.slice(st) + '</span>' : '';
       html += '<button class="' + cls + '" data-n="' + n + '"' + (lk ? ' aria-disabled="true"' : '') + ' aria-label="ステージ' + n + (st ? ' ★' + st : lk ? ' まだ' : '') + '">' + n + '<i>' + star + '</i></button>';
@@ -70,6 +105,10 @@
     $('sel-grid').innerHTML = html;
     $('sel-stars').textContent = '★ ' + totalStars();
   }
+  $('sel-tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { SND.tap(); setPage(+b.getAttribute('data-pg')); } });
+  $('sel-prev').onclick = function () { SND.tap(); setPage(selPage - 1); };
+  $('sel-next').onclick = function () { SND.tap(); setPage(selPage + 1); };
+  $('sel-notice-ok').onclick = function () { var nt = store.get('notice', null); if (nt) { nt.seen = true; store.set('notice', nt); } $('sel-notice').hidden = true; };
   $('sel-grid').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var n = +b.getAttribute('data-n');
@@ -306,8 +345,9 @@
   function drawPlay() {
     var k = view.s * view.dpr;
     cx.setTransform(k, 0, 0, k, 0, 0);
-    sim.render(cx, { held: sim.over || (sim.rules.limit && sim.shots >= sim.rules.limit) ? null : sim.current(), guide: sim.aim.on });
+    sim.render(cx, { held: sim.over || (sim.rules.limit && sim.shots >= sim.rules.limit) ? null : sim.current(), guide: sim.aim.on, still: reduceMotion() });
   }
+  function reduceMotion() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   function snapshot() {
     drawPlay();
     var c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
@@ -480,9 +520,9 @@
 
   /* ---------- ボタン ---------- */
   $('btn-start').onclick = function () { if (!settings.tutDone) openTutorial('normal'); else start('normal'); };
-  $('btn-stage').onclick = function () { if (!settings.tutDone) openTutorial('select'); else show('select'); };
+  $('btn-stage').onclick = function () { selPage = -1; if (!settings.tutDone) openTutorial('select'); else show('select'); };
   $('btn-sel-back').onclick = function () { show('title'); };
-  $('btn-select').onclick = function () { show('select'); };
+  $('btn-select').onclick = function () { selPage = lastResult && lastResult.stage ? pageOf(Math.min(STG.COUNT, lastResult.stage + (lastResult.why === 'clear' ? 1 : 0))) : -1; show('select'); };
   $('btn-daily').onclick = function () {
     var r = dailyRec();
     if (r && r.started) { kyuSay(r.done ? '今日の1回は ' + r.score + '点！ またあした' : '今日の1回は もう遊んだよ。またあした'); return; }
@@ -516,7 +556,7 @@
   /* ---------- テスト用の入口 ---------- */
   window.__koro = {
     sim: function () { return sim; }, screen: function () { return cur; }, start: start, finish: finish,
-    stars: starsMap, totalStars: totalStars, unlocked: unlocked, result: function () { return lastResult; },
+    stars: starsMap, totalStars: totalStars, unlocked: unlocked, page: function () { return selPage; }, setPage: setPage, result: function () { return lastResult; },
     jstDate: jstDate, dailySeed: dailySeed, best: best, makeCard: function () { return makeCard(); },
     place: function (c, n, x, y) { return sim.add(c, n, x, y); },
     seq: function (n) { var s = new S.Sim({ seed: sim ? sim.seed : 1 }); var out = []; for (var i = 0; i < n; i++) { out.push(s.current()); s.cool = 0; s.shoot(180, 0, 0); } return out; }

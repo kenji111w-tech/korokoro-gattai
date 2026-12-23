@@ -165,6 +165,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sel-grid button.next { background: var(--water); color: #fff; border-color: var(--o-ink); }
 .sel-grid button.next i { color: #fff; }
 .sel-grid button.lock { opacity: .4; background: #EEF5F7; box-shadow: none; }
+.sel-tabs { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.sel-tabs button { height: 34px; padding: 0; border-radius: 10px; border: 2px solid var(--o-ink); background: #fff; font-family: var(--kyu-num); font-size: 15px; font-weight: 800; color: var(--o-ink); touch-action: manipulation; }
+.sel-tabs button.any { background: #FFF7D6; }
+.sel-tabs button.full { background: #F5C21B; }
+.sel-tabs button.lock { opacity: .45; background: #EEF5F7; }
+.sel-tabs button.on { outline: 3px solid var(--water); outline-offset: 1px; }
+.sel-chap { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 8px; }
+.sel-chap .iconbtn { min-width: 48px; min-height: 48px; font-size: 18px; }
+.sel-chap .iconbtn:disabled { opacity: .3; }
+.sel-chap-name { text-align: center; display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.sel-chap-name b { font-family: var(--kyu-num); font-size: 20px; }
+.sel-chap-name span { font-size: 15px; font-weight: 900; }
+.sel-chap-name i { font-style: normal; font-size: 13px; font-weight: 900; color: #B8860B; }
+.sel-notice { background: #FFF7D6; border: 2px solid var(--o-ink); border-radius: 14px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
+.sel-notice p { margin: 0; flex: 1; font-size: 13px; font-weight: 700; line-height: 1.5; text-align: left; }
+.sel-notice .btn.small { flex: 0 0 auto; width: auto; min-width: 84px; min-height: 44px; padding: 0 12px; }
 .sel-note { margin: 0; text-align: center; font-size: 13px; font-weight: 700; color: #4A5672; }
 .goalbar {
   display: flex; align-items: center; gap: 8px; padding: 5px 10px; background: #FFF7D6; border-bottom: 2px solid var(--grout);
@@ -200,3 +216,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
   30% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -14px) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .combo.on { animation: koroComboStill 1.05s linear both; } }
 @keyframes koroComboStill { 0%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
+@media (max-width: 350px) { .sel-tabs { grid-template-columns: repeat(5, 1fr); } .sel-tabs button { height: 32px; } }

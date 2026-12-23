@@ -321,8 +321,8 @@ with sync_playwright() as p:
     ok(pg.evaluate("localStorage.getItem('korokoro.stars')") is None, 'はじめは ステージの記録なし')
     pg.click('#btn-stage'); pg.wait_for_timeout(200)
     ok(screen(pg) == 'select', 'タイトルの「ステージ」で ステージえらび')
-    ok(pg.locator('#sel-grid button').count() == 30, 'ステージは 30')
-    ok(pg.evaluate("[...document.querySelectorAll('#sel-grid button')].filter(b=>b.classList.contains('lock')).length") == 29, 'はじめは ステージ1 だけ遊べる')
+    ok(pg.locator('#sel-grid button').count() == 10 and pg.locator('#sel-tabs button').count() == 10 and pg.evaluate('KoroStages.COUNT') == 100, 'ステージは 100（10ステージ×10ページ）')
+    ok(pg.evaluate("[...document.querySelectorAll('#sel-grid button')].filter(b=>b.classList.contains('lock')).length") == 9, 'はじめは ステージ1 だけ遊べる')
     pg.click('#sel-grid button >> nth=1', force=True); pg.wait_for_timeout(150)
     ok(screen(pg) == 'select', 'まだのステージは はじまらない')
     pg.click('#sel-grid button >> nth=0'); pg.wait_for_timeout(300)
@@ -373,7 +373,7 @@ with sync_playwright() as p:
       for(let i=0;i<T.COUNT;i++){ const s=new S.Sim({seed:1, rules:T.rules(i)}); for(let k=0;k<240*3;k++) s.step(1/240);
         if(s.over || s.balls.some(b=>b.y-b.r<s.line)) bad.push(i+1); if(!(T.list[i].limit>0)) bad.push('limit'+(i+1)); }
       return bad;})()''')
-    ok(not r, '30ステージ すべて 始めは 線より下・打てる数あり', r)
+    ok(not r, '100ステージ すべて 始めは 線より下・打てる数あり', r)
     pg.evaluate("localStorage.setItem('korokoro.stars', JSON.stringify({'1':3,'2':2,'3':3,'4':1,'5':2,'6':3,'7':2,'8':3}))")
     pg.reload(); pg.wait_for_timeout(400); pg.click('#btn-stage'); pg.wait_for_timeout(300)
     pg.screenshot(path=str(SHOTS / 'select.png'))
